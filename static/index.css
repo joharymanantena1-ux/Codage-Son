@@ -188,3 +188,45 @@ body {
     flex-direction: column;
   }
 }
+
+
+
+.popup {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: white;
+  padding: 20px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  border-radius: 10px;
+  z-index: 1000;
+  text-align: center;
+}
+
+/* Loader animation */
+.loader {
+  border: 6px solid #f3f3f3;
+  border-top: 6px solid orange;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  animation: spin 1s linear infinite;
+  margin: 10px auto;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Bouton Fermer */
+.popup button {
+  margin-top: 10px;
+  padding: 5px 10px;
+  background: orange;
+  border: none;
+  cursor: pointer;
+  border-radius: 5px;
+}
