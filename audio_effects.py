@@ -1,3 +1,5 @@
+# class audio_effects 
+
 class EffetsAudio:
     def __init__(self, echantillons, profondeur_bits=16):
         self.echantillons = echantillons

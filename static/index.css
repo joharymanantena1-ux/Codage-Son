@@ -1,168 +1,190 @@
-/* Global */
 * {
-    box-sizing: border-box;
-    font-family: 'Arial', sans-serif;
-  }
-  
-  body {
-    margin: 0;
-    padding: 0;
-    background: #f4f4f4;
-  }
-  
-  /* Conteneur principal */
-  .audio-editor {
-    max-width: 95%;
-    width: 1800px;
-    min-height: 90vh;
-    margin: 20px auto;
-    border-radius: 12px;
-    background: #fff;
-    padding: 20px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-    display: flex;
-    flex-direction: column;
-  }
-  
-  /* Titre */
-  .audio-editor-header {
-    text-align: center;
-    font-size: 1.5em;
-    font-weight: bold;
-    background: #4285f4;
-    color: #fff;
-    padding: 15px 0;
-    border-radius: 8px;
-  }
-  
-  /* Conteneur des sections */
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background-color: #f5f6fa;
+  color: #333;
+  /* Augmentez la taille de la police globale */
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.audio-editor {
+  max-width: 1800px;
+  margin: 0 auto;
+  padding: 40px;
+}
+
+/* En-tête */
+.audio-editor-header {
+  text-align: center;
+  font-size: 2.2rem;
+  margin-bottom: 60px;
+  font-weight: bold;
+  color: #2c3e50;
+}
+
+/* Container principal pour les 3 sections (Original, Panel central, Modifié) */
+.editor-sections {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.section-original,
+.section-modified {
+  flex: 1 1 400px; /* largeur minimale en responsive */
+  min-width: 280px;
+  background-color: #fff;
+  padding: 20px;
+  border-radius: 6px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.section-original h2,
+.section-modified h2 {
+  text-align: center;
+  margin-bottom: 15px;
+  font-size: 1.2rem;
+  color: #2980b9;
+}
+
+/* Le canvas occupe toute la largeur disponible */
+.section-original canvas,
+.section-modified canvas {
+  display: block;
+  width: 100%;
+  /* On peut monter la hauteur pour un meilleur aperçu (ex: 300px) */
+  max-width: 800px; 
+  height: 200px; /* hauteur réelle du canvas */
+  margin: 0 auto 20px auto;
+  border: 2px solid #ddd;
+  border-radius: 6px;
+  background-color: #fafafa;
+}
+
+/* Bouton de lecture dans chaque section */
+.section-original button,
+.section-modified button {
+  display: inline-block;
+  margin: 0 auto;
+  padding: 10px 15px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  border: none;
+  border-radius: 4px;
+  background-color: #2980b9;
+  color: #fff;
+  transition: background-color 0.3s ease;
+}
+
+.section-original button:hover,
+.section-modified button:hover {
+  background-color: #1a5276;
+}
+
+/* Panneau central */
+.panel-center {
+  flex: 1 1 200px;
+  min-width: 200px;
+  background-color: #fff;
+  padding: 20px;
+  border-radius: 6px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.panel-center label {
+  font-weight: bold;
+  margin: 10px 0 5px 0;
+  font-size: 0.9rem;
+  color: #2c3e50;
+}
+
+.panel-center input[type="range"] {
+  width: 100%;
+  margin-bottom: 15px;
+}
+
+.panel-center select {
+  width: 100%;
+  padding: 5px;
+  margin-bottom: 15px;
+  font-size: 0.9rem;
+}
+
+.panel-center button {
+  margin-bottom: 10px;
+  padding: 10px 15px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  border: none;
+  border-radius: 4px;
+  background-color: #27ae60;
+  color: #fff;
+  transition: background-color 0.3s ease;
+}
+
+.panel-center button:hover {
+  background-color: #1e8449;
+}
+
+/* Barre de contrôles globale */
+.editor-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #fff;
+  padding: 15px 20px;
+  border-radius: 6px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.editor-controls button {
+  background-color: #8e44ad;
+  border: none;
+  padding: 10px 15px;
+  border-radius: 4px;
+  color: #fff;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background-color 0.3s ease;
+}
+
+.editor-controls button:hover {
+  background-color: #6c3483;
+}
+
+.info-label {
+  font-size: 0.9rem;
+  color: #555;
+  margin-left: 15px;
+}
+
+/* Label de durée (optionnel) */
+#timeLabel {
+  font-weight: bold;
+  margin-left: 10px;
+  color: #2c3e50;
+}
+
+/* Responsive : on passe les sections en colonne sur petits écrans */
+@media (max-width: 768px) {
   .editor-sections {
-    display: flex;
-    justify-content: space-between;
-    gap: 20px;
-    flex-wrap: wrap;
-    margin: 20px 0;
-  }
-  
-  /* Sections gauche et droite */
-  .section-original, 
-  .section-modified {
-    flex: 1;
-    min-width: 300px;
-    border-radius: 8px;
-    border: 1px solid #ccc;
-    padding: 15px;
-    background: #fafafa;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-  }
-  
-  .section-original h2, 
-  .section-modified h2 {
-    margin: 0 0 15px;
-    font-size: 1.2em;
-    text-align: center;
-    background: #ddd;
-    padding: 10px;
-    border-radius: 6px;
-  }
-  
-  /* Canvas */
-  canvas {
-    width: 100%;
-    height: 250px;
-    background: #fff;
-    border-radius: 6px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  }
-  
-  /* Panneau central */
-  .panel-center {
-    width: 200px;
-    min-height: 300px;
-    padding: 15px;
-    border-radius: 8px;
-    background: #f9f9f9;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-    display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 15px;
+    align-items: stretch;
   }
-  
-  .panel-center label {
-    font-weight: bold;
+  .panel-center {
+    flex-direction: column;
   }
-  
-  .panel-center input, 
-  .panel-center select {
-    width: 100%;
-    padding: 8px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-  }
-  
-  .panel-center button {
-    width: 100%;
-    padding: 10px;
-    border: none;
-    background: #4285f4;
-    color: white;
-    font-size: 1em;
-    cursor: pointer;
-    border-radius: 6px;
-    transition: 0.3s;
-  }
-  
-  .panel-center button:hover {
-    background: #306acb;
-  }
-  
-  /* Contrôles du bas */
-  .editor-controls {
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    padding: 15px;
-    background: #eee;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-  }
-  
-  .editor-controls button {
-    padding: 10px 20px;
-    border: none;
-    background: #4285f4;
-    color: white;
-    font-size: 1em;
-    cursor: pointer;
-    border-radius: 6px;
-    transition: 0.3s;
-  }
-  
-  .editor-controls button:hover {
-    background: #306acb;
-  }
-  
-  /* Media Queries pour la responsivité */
-  @media (max-width: 1024px) {
-    .editor-sections {
-      flex-direction: column;
-      align-items: center;
-    }
-  
-    .panel-center {
-      width: 100%;
-      max-width: 400px;
-    }
-  }
-  
-  @media (max-width: 600px) {
-    .audio-editor {
-      padding: 10px;
-    }
-  
-    .audio-editor-header {
-      font-size: 1.3em;
-    }
-  }
-  
+}
