@@ -7,6 +7,9 @@ def process_audio(input_file, output_file):
     
     print(f"✅ Fichier chargé : {input_file}")
     print(f"🔹 Nombre d'échantillons : {len(wav.echantillons)}")
+    
+    detected_components = wav.analyser_son()
+    print("🔍 Composantes détectées :", detected_components)
 
     # Création de l'effet audio
     audio_fx = EffetsAudio(wav.echantillons)
@@ -41,7 +44,7 @@ def process_audio(input_file, output_file):
     print(f"\n✅ Fichier sauvegardé sous : {output_file}")
 
 if __name__ == "__main__":
-    process_audio("COMCell_Message 2 (ID 1112)_LS.wav", "output_amplified.wav")
+    process_audio("mixed_sound.wav", "output_amplified.wav")
 
 
 

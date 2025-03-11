@@ -26,7 +26,7 @@ class EffetsAudio:
          - facteur_securise : facteur maximum sécurisé pour éviter l'écrêtage
         """
         val_min, val_max = self._get_limits()
-        if self.echantillons:
+        if len(self.echantillons) > 0:
             max_original = max(abs(s) for s in self.echantillons)
         else:
             max_original = 1  # éviter la division par zéro

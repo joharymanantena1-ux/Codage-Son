@@ -1,0 +1,25 @@
+# # Exemple pour créer un son contenant deux bruits de fréquences différentes (par ex. 440 Hz et 880 Hz)
+# nom_fichier = "input.wav"
+# fichier_audio = FichierWAV(nom_fichier)
+# fichier_audio.generer_son([444, 880], duree=5)  # Création d'un son avec deux fréquences
+
+# # Charger et analyser le fichier généré
+# fichier_audio.charger()
+# frequences_detectees = fichier_audio.analyser_frequences()
+
+# # Affichage simplifié : maximum 4 sons détectés
+# sons_detectes = []
+# for type_son, freq_list in frequences_detectees.items():
+#     if freq_list:  # Au moins une fréquence détectée pour ce type
+#         # Calcul d'une fréquence représentative (ici la moyenne)
+#         freq_representative = sum(freq_list) / len(freq_list)
+#         sons_detectes.append((type_son, freq_representative))
+
+# print("\nRésultats de l'analyse :")
+# if sons_detectes:
+#     for i, (type_son, freq) in enumerate(sons_detectes):
+#         if i >= 4:  # Limitation à 4 sons affichés
+#             break
+#         print(f"Son détecté : {type_son} à environ {freq:.2f} Hz")
+# else:
+#     print("Aucune fréquence détectée dans la plage spécifiée.")

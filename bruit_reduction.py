@@ -1,4 +1,6 @@
+# bruit_reduction.py 
 import numpy as np
+from scipy import signal
 
 class ReductionBruit:
     def __init__(self, taux_echantillonnage):
@@ -39,6 +41,29 @@ class ReductionBruit:
             return x.astype(np.int16)
         norm = (x / max_val * 32767).astype(np.int16)
         return norm
+    
+    def appliquer_bandpass(self, echantillons, low_freq, high_freq, order=3):  # Ordre réduit à 3
+        """Filtre passe-bande avec plages élargies et normalisation améliorée."""
+        nyquist = 0.5 * self.taux_echantillonnage
+        low = max(1, low_freq - 10) / nyquist  # Élargissement de la plage basse
+        high = (high_freq + 10) / nyquist       # Élargissement de la plage haute
+
+        if low >= high:
+            raise ValueError("Plage de fréquences invalide.")
+
+        # Création du filtre Butterworth
+        b, a = signal.butter(order, [low, high], btype='band')
+        
+        # Filtrage bidirectionnel
+        signal_float = np.array(echantillons, dtype=np.float32)
+        filtered = signal.filtfilt(b, a, signal_float)
+        
+        # Normalisation intelligente
+        peak = np.max(np.abs(filtered))
+        if peak > 0:
+            filtered = (filtered / peak) * 32767
+        return filtered.astype(np.int16)
+
 
     def reduire_bruit(self, echantillons, taille_fenetre=1024, reduction_bruit=0.5, pas=512):
         """Réduction de bruit par soustraction spectrale optimisée"""

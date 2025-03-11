@@ -17,7 +17,7 @@
         <h2>SON ORIGINAL</h2>
         <canvas id="originalWaveCanvas" width="500" height="150"></canvas>
         <button id="playOriginalButton">Play Original</button>
-        <button id="analyseButton" style="background-color:orange">Analyser ce son</button>
+        
       </div>
   
       <!-- Panneau central avec les sliders -->
@@ -58,29 +58,6 @@
       </div>
     </div>
 
-    <div id="loadingPopup" class="popup">
-      <div class="popup-content">
-        <p>Analyse en cours...</p>
-        <div class="loader"></div>
-      </div>
-    </div>
-    
-    <div id="analysisPopup" class="popup">
-      <div class="popup-content">
-        <h3>Analyse du Son</h3>
-        <p>Selectionner le bruit a faire rester (les bruit effacer seront deselectionner)</p>
-        <form id="analysisForm">
-          <label><input type="checkbox" name="component" value="Sinus 440Hz"> Sinus 440Hz</label><br>
-          <label><input type="checkbox" name="component" value="Carré 880Hz"> Carré 880Hz</label><br>
-          <label><input type="checkbox" name="component" value="Triangle 1320Hz"> Triangle 1320Hz</label><br>
-          <label><input type="checkbox" name="component" value="Dent de scie 1760Hz"> Dent de Scie 1760Hz</label><br>
-          <label><input type="checkbox" name="component" value="Bruit Blanc"> Bruit Blanc</label><br>
-          <button type="button" id="closePopup">Fermer</button>
-          <button type="button" id="validerBruit">Valider</button>
-        </form>
-      </div>
-    </div>
-
   </div>
   
   <script>
@@ -90,7 +67,7 @@
     let originalBuffer = null;
     let modifiedBuffer = null;
     let audioContext;
-  
+    
     // Configuration des canvas
     const originalCanvas = document.getElementById("originalWaveCanvas");
     const modifiedCanvas = document.getElementById("modifiedWaveCanvas");
@@ -98,7 +75,7 @@
     const modifiedCtx = modifiedCanvas.getContext("2d");
     const canvasWidth = originalCanvas.width;
     const canvasHeight = originalCanvas.height;
-  
+    
     // Dessiner l'onde audio sur un canvas
     function drawRealWave(ctx, samples, color = "blue") {
       ctx.clearRect(0, 0, canvasWidth, canvasHeight);
@@ -120,10 +97,11 @@
     // Fonction d'upload et de traitement initial
     async function loadAudio(file) {
       currentFile = file; // conserver le fichier pour réutilisation
+      uploadedFilename = file.name; // stocker le nom du fichier
       const formData = new FormData();
       formData.append("file", file);
       formData.append("factor", 1.0);  // amplification par défaut = 1.0
-  
+    
       try {
         const response = await fetch("/upload", {
           method: "POST",
@@ -227,23 +205,6 @@
     });
     
   </script>
+  
 
-  <script>
-    document.getElementById("analyseButton").addEventListener("click", function() {
-      // Afficher le loader
-      document.getElementById("loadingPopup").style.display = "block";
   
-      // Simuler l'analyse (attente de 2 secondes)
-      setTimeout(function() {
-        document.getElementById("loadingPopup").style.display = "none";
-        document.getElementById("analysisPopup").style.display = "block";
-      }, 2000);
-    });
-  
-    document.getElementById("closePopup").addEventListener("click", function() {
-      document.getElementById("analysisPopup").style.display = "none";
-    });
-  </script>
-  
-  </body>
-  </html>
