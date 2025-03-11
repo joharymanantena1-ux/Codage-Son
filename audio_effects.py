@@ -47,15 +47,23 @@ class EffetsAudio:
         }
 
     def anti_distorsion(self, seuil=30000):
-        """Réduit la distorsion en appliquant une compression douce aux échantillons écrêtés"""
-        val_max = 32767
-        val_min = -32768
+        """
+        Réduit la distorsion en appliquant une compression douce aux échantillons écrêtés.
+        
+        Args:
+            seuil (int): Le seuil au-delà duquel les échantillons seront compressés.
+                        Par défaut, 30000 (valeur proche de la limite maximale pour un signal 16 bits).
+        """
+        val_max = 32767  # Valeur maximale pour un signal 16 bits
+        val_min = -32768  # Valeur minimale pour un signal 16 bits
 
         def compresser(s):
+            """Compresse les échantillons qui dépassent le seuil."""
             if s > seuil:
                 return int(seuil + (s - seuil) * 0.5)  # Compression douce des valeurs trop élevées
             elif s < -seuil:
                 return int(-seuil + (s + seuil) * 0.5)  # Compression douce des valeurs trop basses
             return s
 
+        # Appliquer la compression à tous les échantillons
         self.echantillons = [compresser(s) for s in self.echantillons]

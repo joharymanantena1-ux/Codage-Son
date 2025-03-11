@@ -42,6 +42,42 @@ def upload_file():
     response.headers["X-Filename"] = file.filename  # On renvoie aussi le nom du fichier uploadé
     return response
 
+
+
+@app.route("/anti-distortion", methods=["POST"])
+def apply_anti_distortion():
+    """Applique l'anti-distorsion au fichier audio."""
+    if "file" not in request.files:
+        return jsonify({"error": "Aucun fichier uploadé"}), 400
+
+    file = request.files["file"]
+    if file.filename == "":
+        return jsonify({"error": "Nom de fichier vide"}), 400
+
+    # Sauvegarde temporaire
+    upload_path = os.path.join(UPLOAD_FOLDER, file.filename)
+    file.save(upload_path)
+
+    # Charger le fichier WAV
+    wav = FichierWAV(upload_path)
+    wav.charger()
+
+    # Appliquer l'anti-distorsion
+    audio_fx = EffetsAudio(wav.echantillons)
+    audio_fx.anti_distorsion(seuil=30000)
+    wav.echantillons = audio_fx.echantillons
+
+    # Sauvegarder le résultat
+    output_filename = f"anti_distortion_{file.filename}"
+    output_path = os.path.join(PROCESSED_FOLDER, output_filename)
+    wav.sauvegarder(output_path)
+
+    # Nettoyage
+    os.remove(upload_path)
+
+    return send_file(output_path, as_attachment=True, mimetype="audio/wav")
+
+
 @app.route("/analyze", methods=["POST"])
 def analyze_audio():
     """Analyse le fichier audio et retourne les catégories de bruit détectées."""
@@ -69,8 +105,9 @@ def analyze_audio():
     for categorie, freqs in resultats.items():
         resultats_serialisables[categorie] = [float(f) for f in freqs]
     
-    os.remove(upload_path)  # Nettoyage
+    # Ne pas supprimer le fichier ici
     return jsonify(resultats_serialisables)
+
 
 @app.route("/filter", methods=["POST"])
 def filter_audio():
@@ -90,6 +127,10 @@ def filter_audio():
     upload_path = os.path.join(UPLOAD_FOLDER, file.filename)
     file.save(upload_path)
 
+    # Vérifier que le fichier existe
+    if not os.path.exists(upload_path):
+        return jsonify({"error": "Le fichier n'a pas été correctement sauvegardé"}), 500
+
     # Application du filtre
     wav = FichierWAV(upload_path)
     try:
@@ -103,7 +144,10 @@ def filter_audio():
     output_path = os.path.join(PROCESSED_FOLDER, output_filename)
     wav.sauvegarder(output_path)
 
-    os.remove(upload_path)  # Nettoyage
+    # Supprimer le fichier temporaire uniquement s'il existe
+    if os.path.exists(upload_path):
+        os.remove(upload_path)  # Nettoyage
+
     return send_file(output_path, as_attachment=True, mimetype="audio/wav")
 
 

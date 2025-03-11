@@ -1,5 +1,3 @@
-# wav_file.py 
-
 import wave
 import numpy as np
 import struct
@@ -133,7 +131,7 @@ class FichierWAV:
         if not detected.get(categorie):
             raise ValueError(f"Aucune fréquence détectée pour {categorie}.")
 
-        # Définition des plages de fréquences pour chaque catégorie
+        # Définition des plages de fréquences 
         plages = {
             'Onde Sinusoïdale': (435, 450),
             'Onde Carrée': (875, 885),
@@ -158,16 +156,16 @@ class FichierWAV:
 
 # Génération du signal
 
-fichier = FichierWAV("mixed_sound.wav")
+# fichier = FichierWAV("mixed_sound.wav")
 # fichier.generer_son([440, 880, 1320])
 
-# Analyse initiale
-fichier.charger()
-print("Avant filtrage:", fichier.analyser_frequences())  # Toutes les fréquences
+# # Analyse initiale
+# fichier.charger()
+# print("Avant filtrage:", fichier.analyser_frequences())  # Toutes les fréquences
 
-# Filtrage
-fichier.garder_categorie('Onde Sinusoïdale')
-print("Après filtrage:", fichier.analyser_frequences())  # Seulement ~440 Hz
+# # Filtrage
+# fichier.garder_categorie('Onde Sinusoïdale')
+# print("Après filtrage:", fichier.analyser_frequences())  # Seulement ~440 Hz
 
-# Sauvegarde
-fichier.sauvegarder("filtre.wav")
+# # Sauvegarde
+# fichier.sauvegarder("filtre.wav")

@@ -34,7 +34,16 @@
         </select>
   
         <button id="antiDistortionButton">Anti-Distortion</button>
+
+        <label for="noiseCategory">Catégorie de bruit à garder</label>
+        <select id="noiseCategory">
+          <option value="">Sélectionnez une catégorie</option>
+          <!-- Les options seront ajoutées dynamiquement après l'analyse -->
+        </select>
+        <button id="applyFilterButton">Appliquer le Filtre</button>
+
         <button id="antiBruitageButton">Anti-Bruitage</button>
+
       </div>
   
       <!-- Section Modifié -->
@@ -42,9 +51,9 @@
         <h2>SON MODIFIÉ</h2>
         <canvas id="modifiedWaveCanvas" width="500" height="150"></canvas>
         <button id="playModifiedButton">Play Modified</button>
-    <!-- <br><br> -->
-    <!-- <h2>APRES EFFACEMENT BRUIT</h2> -->
-    <!-- <canvas id="modifiedAfterNoiseReduceCanvas" width="500" height="150"></canvas> -->
+        <br><br>
+        <h2>APRÈS RÉDUCTION DU BRUIT</h2>
+        <canvas id="modifiedAfterBruitReduceCanvas" width="500" height="150"></canvas>
       </div>
 
     </div>
@@ -203,6 +212,182 @@
       modifiedSource.connect(audioContext.destination);
       modifiedSource.start(0);
     });
+
+
+
+    document.getElementById('antiDistortionButton').addEventListener('click', function() {
+      if (!currentFile) {
+        alert("Aucun fichier audio chargé.");
+        return;
+      }
+    
+      const formData = new FormData();
+      formData.append("file", currentFile);
+    
+      // Envoyer la requête POST à l'API Flask pour appliquer l'anti-distortion
+      fetch('/anti-distortion', {
+        method: 'POST',
+        body: formData
+      })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Erreur lors du traitement de l\'anti-distortion');
+        }
+        return response.blob();  // Récupérer le fichier audio modifié
+      })
+      .then(blob => {
+        const url = window.URL.createObjectURL(blob);
+    
+        // Créer un contexte audio temporaire pour lire le fichier audio
+        const tempContext = new AudioContext();
+        blob.arrayBuffer()  // Cette ligne retourne un ArrayBuffer.
+          .then(arrayBuffer => {
+            tempContext.decodeAudioData(arrayBuffer)
+              .then(audioBuffer => {
+                // Mettre à jour le buffer modifié
+                modifiedBuffer = audioBuffer;
+                modifiedSamples = audioBuffer.getChannelData(0);
+    
+                // Dessiner l'onde modifiée sur le canvas
+                drawRealWave(modifiedCtx, modifiedSamples, "red");  // Dessiner sur le canvas modifié
+    
+                // Facultatif : Reproduire le fichier audio modifié
+                const modifiedSource = tempContext.createBufferSource();
+                modifiedSource.buffer = modifiedBuffer;
+                modifiedSource.connect(tempContext.destination);
+                modifiedSource.start(0);
+              })
+              .catch(error => {
+                console.error("Erreur lors du décodage audio modifié:", error);
+              });
+          });
+      })
+      .catch(error => {
+        console.error("Erreur lors de l'anti-distortion:", error);
+      });
+    });
+    
+    
+
+    
+
+
+    // #################################################################################
+    // #################################################################################
+    // #################################################################################
+
+    async function analyzeAudio() {
+      if (!currentFile) {
+        console.warn("Aucun fichier chargé");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", currentFile);
+
+      try {
+        const response = await fetch("/analyze", {
+          method: "POST",
+          body: formData,
+        });
+        if (response.ok) {
+          const result = await response.json();
+          console.log("Catégories de bruit détectées:", result);
+
+          // Mettre à jour le menu déroulant
+          const noiseCategorySelect = document.getElementById("noiseCategory");
+          noiseCategorySelect.innerHTML = '<option value="">Sélectionnez une catégorie</option>';
+          for (const category of Object.keys(result)) {
+            const option = document.createElement("option");
+            option.value = category;
+            option.textContent = category;
+            noiseCategorySelect.appendChild(option);
+          }
+
+          return result; // Retourne les catégories de bruit
+        } else {
+          console.error("Erreur lors de l'analyse du fichier");
+        }
+      } catch (error) {
+        console.error("Erreur:", error);
+      }
+    }
+
+
+    async function filterAudio(category) {
+      if (!currentFile) {
+        console.warn("Aucun fichier chargé");
+        return;
+      }
+    
+      const formData = new FormData();
+      formData.append("file", currentFile);
+      formData.append("categorie", category);
+    
+      try {
+        const response = await fetch("/filter", {
+          method: "POST",
+          body: formData,
+        });
+        if (response.ok) {
+          const blob = await response.blob();
+          const tempContext = new AudioContext();
+          const arrayBuffer = await blob.arrayBuffer();
+          const audioBuffer = await tempContext.decodeAudioData(arrayBuffer);
+          modifiedBuffer = audioBuffer;
+          modifiedSamples = audioBuffer.getChannelData(0);
+          drawRealWave(modifiedCtx, modifiedSamples, "red");
+          drawRealWave(modifiedAfterBruitReduceCtx, modifiedSamples, "green"); // Dessiner sur le nouveau canvas
+          tempContext.close();
+        } else {
+          console.error("Erreur lors du filtrage du fichier");
+        }
+      } catch (error) {
+        console.error("Erreur:", error);
+      }
+    }
+
+
+    document.getElementById("antiBruitageButton").addEventListener("click", async () => {
+      const categories = await analyzeAudio(); // Analyse les catégories de bruit
+      if (categories) {
+        // Supposons que vous voulez filtrer la première catégorie détectée
+        const firstCategory = Object.keys(categories)[0];
+        await filterAudio(firstCategory); // Applique le filtre
+      }
+    });
+
+  const modifiedAfterBruitReduceCanvas = document.getElementById("modifiedAfterBruitReduceCanvas");
+  const modifiedAfterBruitReduceCtx = modifiedAfterBruitReduceCanvas.getContext("2d");
+
+  function animateTransition() {
+    let opacity = 0;
+    const interval = setInterval(() => {
+      opacity += 0.05;
+      modifiedAfterBruitReduceCanvas.style.opacity = opacity;
+      if (opacity >= 1) clearInterval(interval);
+    }, 50);
+  }
+  
+  document.getElementById("antiBruitageButton").addEventListener("click", async () => {
+    const categories = await analyzeAudio();
+    if (categories) {
+      const firstCategory = Object.keys(categories)[0];
+      await filterAudio(firstCategory);
+      animateTransition(); // Lancer l'animation
+    }
+  });
+
+
+document.getElementById("applyFilterButton").addEventListener("click", async () => {
+  const noiseCategory = document.getElementById("noiseCategory").value;
+  if (!noiseCategory) {
+    alert("Veuillez sélectionner une catégorie de bruit.");
+    return;
+  }
+  await filterAudio(noiseCategory); // Applique le filtre
+});
+
     
   </script>
   

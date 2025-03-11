@@ -230,3 +230,10 @@ body {
   cursor: pointer;
   border-radius: 5px;
 }
+
+
+#modifiedAfterBruitReduceCanvas {
+  margin-top: 20px;
+  border: 1px solid #ccc;
+  transition: opacity 0.5s ease-in-out;
+}
