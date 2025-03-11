@@ -2,14 +2,16 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <title>Éditeur de Son</title>
+  <title>Éditeur de Son (Codage S6)</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='index.css') }}">
+
+  
 </head>
 
 
 <body>
   <div class="audio-editor">
-    <div class="audio-editor-header">Éditeur de Son</div>
+    <div class="audio-editor-header">Éditeur de Son (Codage S6)</div>
   
     <div class="editor-sections">
       <!-- Section Original -->
@@ -40,9 +42,9 @@
           <option value="">Sélectionnez une catégorie</option>
           <!-- Les options seront ajoutées dynamiquement après l'analyse -->
         </select>
-        <button id="applyFilterButton">Appliquer le Filtre</button>
+        <button id="applyFilterButton" style="background-color:grey">  Appliquer le Filtre</button>
 
-        <button id="antiBruitageButton">Anti-Bruitage</button>
+        <button id="antiBruitageButton" style="background-color:grey" >  Analyse & Anti-Bruitage</button>
 
       </div>
   
@@ -312,6 +314,8 @@
         console.error("Erreur:", error);
       }
     }
+
+
 
 
     async function filterAudio(category) {
